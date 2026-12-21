@@ -1,0 +1,25 @@
+# Gradle / Java build output
+.gradle/
+build/
+out/
+bin/
+*.class
+
+# Minecraft dev runs (Fabric Loom / Paper run-task worlds, logs, server jars)
+run/
+runs/
+logs/
+*.log
+
+# IDEs and OS junk
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+Thumbs.db
+.DS_Store
+
+# Local AI agent state
+.qwen/
