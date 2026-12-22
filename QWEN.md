@@ -10,12 +10,18 @@
 - Run client dev: `.\gradlew.bat runClient`.
 - Output jar: `build\libs\minecraft-enhancements-1.0.0.jar` (copy into a `mods/` folder).
 
-## Module layout (13 modules)
+## Module layout (16 modules)
 - `com.rayner.enhancements` — `Util` (randomized deviation helpers), `Module` (base class + Category enum),
-  `ModuleManager` (registry + tick/attack/hit dispatch), `EnhancementsClient` (Fabric entrypoint).
-- `combat` (6): Reach, Hitbox, Knockback, Velocity, Criticals, FastAttack.
+  `ModuleManager` (registry + tick/attack/hit dispatch), `Config` (persists module states to
+  `enhancements.properties` in the game directory), `Keybinds` (key toggles + one-shot actions),
+  `EnhancementsClient` (Fabric entrypoint).
+- `combat` (7): Reach, Hitbox, Knockback, Velocity, Criticals, FastAttack, TriggerBot.
 - `movement` (6): Sprint, Speed, Flight, NoFall, Step, Timer.
-- `world` (1): SeedCracker (reports the real seed for singleplayer; refuses to guess).
+- `player` (1): AutoTotem (off-hand totem swap).
+- `world` (2): SeedCracker, Esp (entity boxes/names/health as a Fabric `HudElement`).
+- One-shot actions (not modules, bound via `Keybinds`): drop held item / stack (G, Ctrl+G), swap hands (H).
+- Default keys: Reach=R, TriggerBot=V, AutoTotem=B, Esp=J, DropSlot=G, DropStack=Ctrl+G, SwapHands=H.
+- `util/Scan` — shared target lookup (`nearest`/`within`/`isAttackable`) used by TriggerBot and Esp.
 - Undetected design: every deviation is randomized per call (fresh `RandomSource.create()`), most ticks
   are left untouched, and hard constants are avoided via `Util.sparseJitter` / `Util.jitter`.
 - No Mixins: everything is Fabric API events. fabric-loader 0.20.1 has no event API of its own;
