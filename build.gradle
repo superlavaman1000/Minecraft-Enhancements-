@@ -7,7 +7,9 @@ version = '1.0.0'
 group = 'com.rayner.enhancements'
 
 base {
-    archivesName = 'minecraft-enhancements'
+    // Name says which MC version the jar belongs to, so it can be dropped
+    // straight into a launcher's mods folder without guessing.
+    archivesName = "minecraft-enhancements-${minecraft_version}-fabric"
 }
 
 repositories {
