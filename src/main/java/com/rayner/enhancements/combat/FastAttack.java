@@ -33,7 +33,12 @@ public final class FastAttack extends Module {
         if (delay <= 0.0F) {
             return;
         }
-        // Refill only part of the bar, so the next hit is not perfectly timed.
+        // Only top up when the bar is genuinely charging, and never force it
+        // to full, so the charge curve stays irregular.
+        float scale = player.getAttackStrengthScale(delay);
+        if (scale >= REFILL_PORTION) {
+            return;
+        }
         player.resetAttackStrengthTicker();
     }
 }
