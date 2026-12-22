@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "minecraft-enhancements",
+  "version": "1.0.0",
+  "name": "Minecraft Enhancements",
+  "description": "Undetected sword PvP cheats for Minecraft 26.4.1",
+  "authors": [
+    "Rayner"
+  ],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.rayner.enhancements.EnhancementsClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.4.1",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

@@ -23,3 +23,6 @@ Thumbs.db
 
 # Local AI agent state
 .qwen/
+
+# Throwaway API probing / build scratch files
+tmp_*

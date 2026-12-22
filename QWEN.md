@@ -16,5 +16,5 @@
 - Git: make small commits with clear messages. Never force-push or rewrite history. Don't push
   unless you're asked to.
 - Never commit secrets, server jars, world folders, `build/`, `.gradle/` or `run/`.
-- You run on a local model with a 32K-token context. Search before opening files, read big files
+- You run on a local model with a 64K-token context. Search before opening files, read big files
   in parts, and keep replies short.
