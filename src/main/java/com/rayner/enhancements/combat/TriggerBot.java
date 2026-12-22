@@ -63,7 +63,10 @@ public final class TriggerBot extends Module {
     }
 
     /** Randomized wait before the next swing; sampled fresh so it never repeats. */
-    private int sampleCooldown() {
+    int sampleCooldown() {
+        // floor(nextRandom() * span) spans MIN_COOLDOWN..MAX_COOLDOWN-1, so the
+        // sampled upper bound sits one below MAX_COOLDOWN; that constant is
+        // reachable only as the initial/disabled value.
         int span = MAX_COOLDOWN - MIN_COOLDOWN;
         return MIN_COOLDOWN + (int) Math.floor(Util.nextRandom() * span);
     }

@@ -1,6 +1,7 @@
 package com.rayner.enhancements.player;
 
 import com.rayner.enhancements.Module;
+import com.rayner.enhancements.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
@@ -15,6 +16,7 @@ import net.minecraft.world.item.Items;
 public final class AutoTotem extends Module {
 
     private boolean borrowed;
+    private int delay;
 
     public AutoTotem() {
         super("AutoTotem", "Swaps a totem of undying into the off hand automatically.", Category.PLAYER);
@@ -22,9 +24,8 @@ public final class AutoTotem extends Module {
 
     @Override
     protected void onToggle(boolean enabled) {
-        if (!enabled) {
-            borrowed = false;
-        }
+        borrowed = false;
+        delay = 0;
     }
 
     @Override
@@ -38,11 +39,23 @@ public final class AutoTotem extends Module {
 
         if (isTotem(offhand)) {
             borrowed = false;
+            delay = 0;
+            return;
+        }
+
+        // The swap is delayed by a randomized number of ticks so the resulting
+        // inventory packet never lands on a fixed tick offset.
+        if (delay <= 0) {
+            delay = 1 + (int) Math.floor(Util.nextRandom() * 3D);
+        }
+        delay--;
+        if (delay > 0) {
             return;
         }
 
         int slot = findTotem(inventory);
         if (slot < 0) {
+            delay = 0;
             return;
         }
 
@@ -53,6 +66,7 @@ public final class AutoTotem extends Module {
         inventory.setItem(Inventory.SLOT_OFFHAND, totem);
         inventory.setChanged();
         borrowed = true;
+        delay = 0;
     }
 
     /** True when this module has taken a totem from the inventory and not yet returned it. */

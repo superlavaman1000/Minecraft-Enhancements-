@@ -55,13 +55,14 @@ public final class Keybinds {
         bind("Esp", InputConstants.Type.KEYBOARD, InputConstants.KEY_J);
         bindAction("DropSlot", InputConstants.Type.KEYBOARD, InputConstants.KEY_G,
                 () -> InventoryActions.dropHeld(Minecraft.getInstance(), false));
-        bindAction("DropStack", InputConstants.Type.KEYBOARD,
-                InputConstants.KEY_G | InputConstants.MOD_CONTROL,
+        // A modifier cannot be OR'd into the key: a KeyMapping stores one
+        // InputConstants.Key and nothing decodes a bitmask, so DropStack needs
+        // its own plain key instead of Ctrl+G.
+        bindAction("DropStack", InputConstants.Type.KEYBOARD, InputConstants.KEY_Z,
                 () -> InventoryActions.dropHeld(Minecraft.getInstance(), true));
         bindAction("SwapHands", InputConstants.Type.KEYBOARD, InputConstants.KEY_H,
                 () -> InventoryActions.swapHands(Minecraft.getInstance()));
         bound = true;
-        poll(manager);
     }
 
     /** Consumes pending presses and runs the matching toggle or action. */

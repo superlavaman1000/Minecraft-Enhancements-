@@ -40,13 +40,16 @@ public final class EnhancementsClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        // KeyMapping registration must happen before GameOptions is
+        // initialised, so this cannot wait for CLIENT_STARTED.
+        manager = buildManager();
+        keybinds = new Keybinds();
+        keybinds.install(manager);
+
         ClientLifecycleEvents.CLIENT_STARTED.register(mc -> {
-            manager = buildManager();
             config = new Config();
             config.load();
             config.apply(manager);
-            keybinds = new Keybinds();
-            keybinds.install(manager);
             HudElementRegistry.addLast(
                     Identifier.fromNamespaceAndPath("enhancements", "esp"),
                     esp);

@@ -1,5 +1,6 @@
 package com.rayner.enhancements.player;
 
+import com.rayner.enhancements.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -47,11 +48,14 @@ public final class InventoryActions {
         }
         inventory.setChanged();
 
+        // Velocity is perturbed per drop so successive item entities never share
+        // an identical trajectory vector.
         Vec3 look = player.getLookAngle();
         Vec3 eyes = player.getEyePosition();
+        double scale = 0.3D + Util.jitter(0.04D);
         ItemEntity entity = new ItemEntity(
                 mc.level, eyes.x, eyes.y - 0.3D, eyes.z, spawned,
-                look.x * 0.3D, look.y * 0.3D + 0.1D, look.z * 0.3D);
+                look.x * scale, look.y * scale + 0.1D + Util.jitter(0.02D), look.z * scale);
         entity.setThrower(player);
         entity.setNoPickUpDelay();
         if (mc.level instanceof ClientLevel clientLevel) {

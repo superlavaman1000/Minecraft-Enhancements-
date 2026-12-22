@@ -19,8 +19,10 @@
 - `movement` (6): Sprint, Speed, Flight, NoFall, Step, Timer.
 - `player` (1): AutoTotem (off-hand totem swap).
 - `world` (2): SeedCracker, Esp (entity boxes/names/health as a Fabric `HudElement`).
-- One-shot actions (not modules, bound via `Keybinds`): drop held item / stack (G, Ctrl+G), swap hands (H).
-- Default keys: Reach=R, TriggerBot=V, AutoTotem=B, Esp=J, DropSlot=G, DropStack=Ctrl+G, SwapHands=H.
+- One-shot actions (not modules, bound via `Keybinds`): drop held item / stack (G, Z), swap hands (H).
+- Default keys: Reach=R, TriggerBot=V, AutoTotem=B, Esp=J, DropSlot=G, DropStack=Z, SwapHands=H.
+- `KeyMappingHelper.registerKeyMapping` is only legal during mod init — calling it from `CLIENT_STARTED`
+  throws `IllegalStateException: GameOptions has already been initialised`.
 - `util/Scan` — shared target lookup (`nearest`/`within`/`isAttackable`) used by TriggerBot and Esp.
 - Undetected design: every deviation is randomized per call (fresh `RandomSource.create()`), most ticks
   are left untouched, and hard constants are avoided via `Util.sparseJitter` / `Util.jitter`.
