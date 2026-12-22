@@ -26,3 +26,6 @@ Thumbs.db
 
 # Throwaway API probing / build scratch files
 tmp_*
+
+# Local copy of the Fabric API jar (downloaded, not source)
+fabric-api-*.jar
