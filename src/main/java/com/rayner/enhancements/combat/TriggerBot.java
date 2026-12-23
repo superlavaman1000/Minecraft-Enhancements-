@@ -6,6 +6,7 @@ import com.rayner.enhancements.util.Scan;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.component.SwingAnimation;
 
 /**
@@ -17,8 +18,8 @@ import net.minecraft.world.item.component.SwingAnimation;
 public final class TriggerBot extends Module {
 
     private static final double RANGE = 4.5D;
-    private static final int MIN_COOLDOWN = 2;
-    private static final int MAX_COOLDOWN = 9;
+    static final int MIN_COOLDOWN = 2;
+    static final int MAX_COOLDOWN = 9;
 
     private int cooldown;
 
@@ -54,6 +55,9 @@ public final class TriggerBot extends Module {
         if (reach > RANGE) {
             return;
         }
+        if (!Scan.hasLineOfSight(target)) {
+            return;
+        }
         if (mc.player.getAttackStrengthScale(0.5F) < 0.85F) {
             return;
         }
@@ -62,12 +66,16 @@ public final class TriggerBot extends Module {
         cooldown = sampleCooldown();
     }
 
-    /** Randomized wait before the next swing; sampled fresh so it never repeats. */
+    /**
+     * Randomized wait before the next swing. Reaction time is bell-shaped
+     * rather than evenly spread — most gaps cluster near the middle with rare
+     * very quick or very slow ones — which is what a human cadence actually
+     * looks like on the wire.
+     */
     int sampleCooldown() {
-        // floor(nextRandom() * span) spans MIN_COOLDOWN..MAX_COOLDOWN-1, so the
-        // sampled upper bound sits one below MAX_COOLDOWN; that constant is
-        // reachable only as the initial/disabled value.
-        int span = MAX_COOLDOWN - MIN_COOLDOWN;
-        return MIN_COOLDOWN + (int) Math.floor(Util.nextRandom() * span);
+        double mean = (MIN_COOLDOWN + MAX_COOLDOWN) * 0.5D;
+        double spread = (MAX_COOLDOWN - MIN_COOLDOWN) * 0.25D;
+        double sample = mean + RandomSource.create().nextGaussian() * spread;
+        return (int) Math.round(Util.clamp(sample, MIN_COOLDOWN, MAX_COOLDOWN));
     }
 }

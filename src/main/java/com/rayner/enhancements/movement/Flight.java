@@ -1,7 +1,6 @@
 package com.rayner.enhancements.movement;
 
 import com.rayner.enhancements.Module;
-import com.rayner.enhancements.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.protocol.game.ServerboundPlayerAbilitiesPacket;
@@ -48,8 +47,9 @@ public final class Flight extends Module {
         }
         player.getAbilities().flying = wantFly;
         applied = wantFly;
-        if (Util.chance(0.5D) || !wantFly) {
-            mc.getConnection().send(new ServerboundPlayerAbilitiesPacket(player.getAbilities()));
-        }
+        // Every state change is announced. Sending only half the time leaves the
+        // server holding a stale flag, and a client whose own abilities disagree
+        // with the server's is exactly what a movement check trips on.
+        mc.getConnection().send(new ServerboundPlayerAbilitiesPacket(player.getAbilities()));
     }
 }

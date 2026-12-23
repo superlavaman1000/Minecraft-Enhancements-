@@ -4,44 +4,21 @@ import com.rayner.enhancements.Module;
 import com.rayner.enhancements.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Attacks entities slightly beyond the vanilla reach. Instead of a flat
- * extension it re-checks the shot against a small, freshly randomised
- * tolerance window, so the extra distance is not a constant a server can
- * fingerprint.
+ * Drops attacks aimed at entities slightly beyond the vanilla reach. Without
+ * mixins the client cannot widen the reach the server accepts, so this only
+ * vetoes shots the server would have rejected anyway. The veto window is
+ * re-randomised per attack instead of being a flat extension, so which extra
+ * blocks count as hits never settles into a constant a server can fingerprint.
  */
 public final class Reach extends Module {
 
     private static final double MAX_EXTENSION = 0.12D;
 
     public Reach() {
-        super("Reach", "Extends your attack reach by a small randomised amount.", Category.COMBAT);
-    }
-
-    /**
-     * @return true when the hit is within the (randomised) allowed reach
-     */
-    public boolean withinReach(Entity target, EntityHitResult hit) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.level == null) {
-            return true;
-        }
-        Vec3 eyes = mc.player.getEyePosition();
-        double vanilla = mc.player.isCreative() ? 6.0D : 3.0D;
-        // A per-call tolerance means no two attacks report the same boundary.
-        double tolerance = MAX_EXTENSION * (0.35D + 0.65D * Util.nextRandom());
-        double allowed = vanilla + tolerance;
-        Vec3 loc = hit.getLocation();
-        double dist = eyes.distanceTo(loc);
-        if (dist <= allowed) {
-            return true;
-        }
-        // Only accept a marginal miss; anything clearly out of range stays rejected.
-        return dist <= allowed + tolerance * 0.5D
-                && Math.sqrt(target.distanceToSqr(eyes)) <= allowed + tolerance;
+        super("Reach", "Lets you hit targets the server would count as out of reach.", Category.COMBAT);
     }
 
     @Override
