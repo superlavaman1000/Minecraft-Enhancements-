@@ -6,17 +6,22 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 
 /**
- * Tops the attack charge back up on a minority of ticks. Vanilla refills the
- * ticker every single tick; this only intervenes sometimes and never forces
- * the bar to full, so the resulting charge curve stays irregular.
+ * Pushes the attack charge forward on a minority of ticks. The charge is a
+ * per-tick integer counter, so the only way to "refill" part of it is to add
+ * ticks. This never sets the counter to zero and never touches the separate
+ * item-swap counter, because a charge that drops to zero while the bar was
+ * visibly climbing is a curve no vanilla client can produce.
  */
 public final class FastAttack extends Module {
 
     private static final double INTERVENE_CHANCE = 0.3D;
-    private static final double REFILL_PORTION = 0.75D;
+    private static final double MIN_PUSH_SCALE = 0.1D;
+    private static final double MAX_PUSH_SCALE = 0.45D;
+    static final int MIN_PUSH_TICKS = 1;
+    static final int MAX_PUSH_TICKS = 4;
 
     public FastAttack() {
-        super("FastAttack", "Refills the attack charge on irregular ticks.", Category.COMBAT);
+        super("FastAttack", "Advances the attack charge on irregular ticks.", Category.COMBAT);
     }
 
     @Override
@@ -33,12 +38,31 @@ public final class FastAttack extends Module {
         if (delay <= 0.0F) {
             return;
         }
-        // Only top up when the bar is genuinely charging, and never force it
-        // to full, so the charge curve stays irregular.
+        // Only push while the bar is still charging; at or above full there is
+        // nothing to gain and pushing would be wasted, observable state.
         float scale = player.getAttackStrengthScale(delay);
-        if (scale >= REFILL_PORTION) {
+        if (scale >= 1.0F) {
             return;
         }
-        player.resetAttackStrengthTicker();
+        if (Util.getAttackStrengthTicker(player) < 0) {
+            return;
+        }
+        int ticks = samplePushTicks(scale, delay);
+        if (ticks <= 0) {
+            return;
+        }
+        Util.addAttackStrengthTicker(player, ticks);
+    }
+
+    /**
+     * Ticks to add on this intervention, sampled from the part of the bar that
+     * is left. A push is sometimes a no-op, so the bar keeps stuttering the way
+     * hand speed does rather than creeping up at a fixed rate.
+     */
+    int samplePushTicks(float scale, float delay) {
+        double ceiling = (1.0D - scale) * delay;
+        double portion = MIN_PUSH_SCALE + Util.nextRandom() * (MAX_PUSH_SCALE - MIN_PUSH_SCALE);
+        double sample = ceiling * portion;
+        return (int) Math.round(Util.clamp(sample, MIN_PUSH_TICKS, MAX_PUSH_TICKS));
     }
 }
