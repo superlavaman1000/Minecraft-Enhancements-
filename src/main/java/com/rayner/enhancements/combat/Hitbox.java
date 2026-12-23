@@ -16,24 +16,22 @@ import net.minecraft.world.phys.Vec3;
  * whatever was applied last tick is undone before the new one is applied, so a
  * box can never grow past {@link #MAX_INFLATE} no matter how long the entity
  * stays in range.
+ *
+ * <p>Undoing is deliberately skipped on world change rather than replayed:
+ * {@code ModuleManager.reset} re-enables modules through {@code setEnabled(true)}
+ * on join, so a carried-over margin would either deflate an entity that no
+ * longer exists or subtract from a box vanilla has already rebuilt.
  */
 public final class Hitbox extends Module {
 
     private static final double MAX_INFLATE = 0.10D;
     private static final double SCAN_RANGE_SQR = 16.0D;
 
-    /** Per-entity margin currently applied; weak keys so despawns cannot leak. */
+    /** Entities currently carrying a margin; weak keys so despawns cannot leak. */
     private final Map<Entity, Double> applied = new WeakHashMap<>();
 
     public Hitbox() {
         super("Hitbox", "Randomly expands nearby entity hitboxes for easier landing.", Category.COMBAT);
-    }
-
-    @Override
-    protected void onToggle(boolean enabled) {
-        if (!enabled) {
-            restoreAll();
-        }
     }
 
     @Override
@@ -42,6 +40,9 @@ public final class Hitbox extends Module {
         if (mc.level == null || mc.player == null) {
             return;
         }
+        // Boxes inflated in a previous world belong to entities that are gone or
+        // about to be re-created, so nothing carried over may be undone.
+        applied.clear();
         Vec3 eyes = mc.player.getEyePosition();
         AABB scan = mc.player.getBoundingBox().inflate(4.0D, 2.0D, 4.0D);
         for (Entity entity : mc.level.getEntities(mc.player, scan, e -> true)) {
@@ -77,5 +78,12 @@ public final class Hitbox extends Module {
             deflate(entry.getKey(), entry.getValue());
         }
         applied.clear();
+    }
+
+    @Override
+    protected void onToggle(boolean enabled) {
+        if (!enabled) {
+            restoreAll();
+        }
     }
 }
