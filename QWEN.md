@@ -8,15 +8,15 @@
 - Build: `.\gradlew.bat build` (wrapper is committed; no local Gradle install needed).
 - Tests: `.\gradlew.bat test` (JUnit 5, headless, no Minecraft client needed).
 - Run client dev: `.\gradlew.bat runClient`.
-- Output jar: `build\libs\minecraft-enhancements-1.0.0.jar` (copy into a `mods/` folder).
+- Output jar: `build\libs\minecraft-enhancements-<mc version>-fabric-1.0.0.jar` (copy into a `mods/` folder).
 
-## Module layout (16 modules)
+## Module layout (15 modules)
 - `com.rayner.enhancements` — `Util` (randomized deviation helpers), `Module` (base class + Category enum),
   `ModuleManager` (registry + tick/attack/hit dispatch), `Config` (persists module states to
   `enhancements.properties` in the game directory), `Keybinds` (key toggles + one-shot actions),
   `EnhancementsClient` (Fabric entrypoint).
 - `combat` (7): Reach, Hitbox, Knockback, Velocity, Criticals, FastAttack, TriggerBot.
-- `movement` (6): Sprint, Speed, Flight, NoFall, Step, Timer.
+- `movement` (5): Sprint, Speed, Flight, NoFall, Step.
 - `player` (1): AutoTotem (off-hand totem swap).
 - `world` (2): SeedCracker, Esp (entity boxes/names/health as a Fabric `HudElement`).
 - One-shot actions (not modules, bound via `Keybinds`): drop held item / stack (G, Z), swap hands (H).
