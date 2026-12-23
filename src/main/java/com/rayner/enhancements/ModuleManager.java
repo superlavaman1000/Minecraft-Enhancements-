@@ -43,18 +43,23 @@ public final class ModuleManager {
         }
     }
 
-    /** Pre-attack hook; the attack is cancelled when any module vetoes it. */
-    public void attack(Minecraft mc) {
+    /**
+     * Runs before the client attacks. Returns false as soon as one module
+     * vetoes; note this cannot retract a serverbound attack packet, it only
+     * lets the caller decide whether the post-attack hooks are worth running.
+     */
+    public boolean attack(Minecraft mc) {
         for (Module module : modules.values()) {
             if (module.isEnabled() && Util.ready()) {
                 if (!module.onAttack()) {
-                    return;
+                    return false;
                 }
             }
         }
+        return true;
     }
 
-    /** Post-attack hook, only reached when {@link #attack} allowed it. */
+    /** Post-attack hook, only worth calling when {@link #attack} returned true. */
     public void hit(Minecraft mc) {
         for (Module module : modules.values()) {
             if (module.isEnabled() && Util.ready()) {

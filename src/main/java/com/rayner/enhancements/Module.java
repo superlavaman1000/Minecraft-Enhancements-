@@ -47,7 +47,11 @@ public abstract class Module {
     public void onTick() {
     }
 
-    /** Runs just before an attack packet is sent; return false to cancel. */
+    /**
+     * Runs before the client attacks; returning false vetoes the follow-up
+     * hooks. The client cannot cancel an entity-attack packet, so this is the
+     * only control an attack-time module has over what happens next.
+     */
     public boolean onAttack() {
         return true;
     }

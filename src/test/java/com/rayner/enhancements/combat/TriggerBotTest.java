@@ -23,8 +23,9 @@ class TriggerBotTest {
         TriggerBot bot = new TriggerBot();
         for (int i = 0; i < 2000; i++) {
             int cooldown = bot.sampleCooldown();
-            // sampleCooldown spans MIN_COOLDOWN..MAX_COOLDOWN-1 inclusive.
-            assertTrue(cooldown >= 2 && cooldown <= 8, "out of range: " + cooldown);
+            // MIN_COOLDOWN..MAX_COOLDOWN inclusive, both endpoints reachable.
+            assertTrue(cooldown >= TriggerBot.MIN_COOLDOWN && cooldown <= TriggerBot.MAX_COOLDOWN,
+                    "out of range: " + cooldown);
         }
     }
 
@@ -35,8 +36,12 @@ class TriggerBotTest {
         for (int i = 0; i < 500; i++) {
             seen.add(bot.sampleCooldown());
         }
-        // A fixed period is a fingerprint; every value in the range must occur.
-        assertEquals(7, seen.size(), "cooldown never varied: " + seen);
+        // A fixed period is a fingerprint. Every reachable gap has to show up
+        // eventually, but a bell curve does not distribute them evenly, so the
+        // exact frequency is left unpinned on purpose.
+        for (int value = TriggerBot.MIN_COOLDOWN; value <= TriggerBot.MAX_COOLDOWN; value++) {
+            assertTrue(seen.contains(value), "cooldown never produced " + value + ": " + seen);
+        }
     }
 
     @Test

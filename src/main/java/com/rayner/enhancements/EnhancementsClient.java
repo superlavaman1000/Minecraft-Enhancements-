@@ -12,7 +12,6 @@ import com.rayner.enhancements.movement.NoFall;
 import com.rayner.enhancements.movement.Speed;
 import com.rayner.enhancements.movement.Sprint;
 import com.rayner.enhancements.movement.Step;
-import com.rayner.enhancements.movement.Timer;
 import com.rayner.enhancements.player.AutoTotem;
 import com.rayner.enhancements.world.Esp;
 import com.rayner.enhancements.world.SeedCracker;
@@ -80,8 +79,11 @@ public final class EnhancementsClient implements ClientModInitializer {
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
             Minecraft mc = Minecraft.getInstance();
             if (manager != null) {
-                manager.attack(mc);
-                manager.hit(mc);
+                // The returned InteractionResult never reaches startAttack, so a
+                // module veto can only be expressed by skipping the post-attack hooks.
+                if (manager.attack(mc)) {
+                    manager.hit(mc);
+                }
             }
             return InteractionResult.PASS;
         });
@@ -102,7 +104,6 @@ public final class EnhancementsClient implements ClientModInitializer {
         m.register(new Flight());
         m.register(new NoFall());
         m.register(new Step());
-        m.register(new Timer());
 
         m.register(new SeedCracker());
 
