@@ -16,6 +16,8 @@ public final class Velocity extends Module {
     private static final double MAX_DEVIATION = 0.25D;
     private static final double MIN_SCALE = 0.4D;
     private static final double MAX_SCALE = 1.4D;
+    private static final double Y_MAX_DEVIATION = 0.04D;
+    private static final double Y_CHANCE = 0.40D;
 
     public Velocity() {
         super("Velocity", "Randomly softens or sharpens the knockback you take.", Category.COMBAT);
@@ -45,6 +47,10 @@ public final class Velocity extends Module {
         } else if (scale > MAX_SCALE) {
             scale = MAX_SCALE;
         }
-        player.setDeltaMovement(dx * scale + Util.jitter(0.02D), motion.y, dz * scale + Util.jitter(0.02D));
+        double yDev = Util.sparseJitter(Y_MAX_DEVIATION, Y_CHANCE);
+        player.setDeltaMovement(
+                dx * scale + Util.jitter(0.02D),
+                motion.y + yDev,
+                dz * scale + Util.jitter(0.02D));
     }
 }
